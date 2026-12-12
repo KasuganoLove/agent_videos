@@ -1,0 +1,28 @@
+name: Publish verified Tide Road downloads
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["releases/tide-road-v1.0.0.json"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tide-road-v1.0.0
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'KasuganoLove/agent_videos' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out the source and release manifest
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify both original builds and publish their SHA-256 checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 releases/publish.py
