@@ -9,7 +9,7 @@
 
 第一次看可以跳到 **02:52.800**。按空格暂停，按逗号和句号前后各走一帧，看看墙上的影子怎样变成一条绿线。
 
-在 RTX 4090 上，浏览器自动模式全片平均提交 59.98 帧/秒。Windows 版以原机位和原采样逐帧核对，16,848 帧的编码前图像摘要全部匹配。原采样的速度随镜头而变，测试机不能持续每秒绘制 60 帧。
+在同一台 RTX 4090 上，浏览器自动模式首发实测为 59.98 帧/秒，后台有文件传输时另一次实测为 56.63 帧/秒。Windows 版以原机位和原采样逐帧核对，16,848 帧的编码前图像摘要全部匹配。原采样的速度随镜头而变，测试机不能持续每秒绘制 60 帧。
 
 [快捷键与校验](https://github.com/KasuganoLove/agent_videos/blob/tide-road-v1.0.0/docs/player.md) · [性能数据](https://github.com/KasuganoLove/agent_videos/blob/tide-road-v1.0.0/docs/benchmark.md) · [从源码构建](https://github.com/KasuganoLove/agent_videos/blob/tide-road-v1.0.0/tide-road/README.md)
 

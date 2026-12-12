@@ -43,7 +43,10 @@ try{
         log.push([f,k,+t.toFixed(5),+(now-lastMs).toFixed(3),+(f-synced).toFixed(2),Number(pending)])
         lastMs=now
         if(f>=mark+150||f===0||f+2>=max){
-          console.log('RENDER '+(f+1)+'/'+max+' frames | '+t.toFixed(3)+' s | '+((f+1)/Math.max(t,.01)).toFixed(2)+' fps')
+          // Timeline position advances even when a frame was skipped.
+          const submitted=log.length
+          const fps=t>0?(submitted-1)/t:0
+          console.log('RENDER '+(f+1)+'/'+max+' frames | '+t.toFixed(3)+' s | '+fps.toFixed(2)+' fps | submitted '+submitted+' | skipped '+lost)
           mark=f
         }
         fLast=f
