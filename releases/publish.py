@@ -107,6 +107,16 @@ def release():
     return next((item for item in records if item["tag_name"] == TAG), None)
 
 
+def new_draft(head):
+    # Keep the creation response. A fresh draft can take time to appear in
+    # the repository's release list, and creating it a second time is unsafe.
+    notes = (ROOT / "releases" / f"{TAG}.md").read_text(encoding="utf8")
+    return json.loads(gh("api", "--method", "POST", f"repos/{REPO}/releases",
+                         "-f", f"tag_name={TAG}", "-f", f"target_commitish={head}",
+                         "-f", "name=归潮公路 · 画中游 v1.0.0 / The Tide Road",
+                         "-f", f"body={notes}", "-F", "draft=true"))
+
+
 def verified_names(record, expected):
     done = set()
     for asset in record["assets"]:
@@ -135,11 +145,9 @@ def publish():
         folder = Path(work)
         stage(folder, expected)
         if current is None:
-            gh("release", "create", TAG, "--repo", REPO, "--draft", "--target", head,
-               "--title", "归潮公路 · 画中游 v1.0.0 / The Tide Road",
-               "--notes-file", str(ROOT / "releases" / f"{TAG}.md"))
-            current = release()
-        if not current or not current["draft"] or current["target_commitish"] != head:
+            current = new_draft(head)
+        if (not current or current.get("tag_name") != TAG or not current["draft"]
+                or current["target_commitish"] != head):
             raise RuntimeError("Release must be a draft for this exact commit")
         for name in expected:
             if name not in present:

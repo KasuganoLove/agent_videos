@@ -21,10 +21,21 @@ d4d24fe4865f9b728f209802b8818078fb4ff0a3b3c9deface5eaac8de04c562
 | --- | ---: | ---: | ---: | ---: |
 | 首发全片测试 | 280.914 s | 16,848 | 0 | 59.98 FPS |
 | 发布文件传输期间重测 | 280.908 s | 15,907 | 941 | 56.63 FPS |
+| 从 GitHub 下载后单独离线放映 | 280.910 s | 16,825 | 23 | 59.89 FPS |
 
-两次都在 3840 × 1600 的全屏画布上播完 26 章，没有外部请求、页面错误或 WebGL 错误。这里记录了两次运行时的背景条件，未隔离影响帧率的所有变量，不能单独归因于文件传输。平均速率按实际提交次数除以放映秒数计算。播放时声音保持原速，遇到负载峰值可能跨过一些时间点。
+三次都在 3840 × 1600 的全屏画布上播完 26 章，没有外部请求、页面错误或 WebGL 错误。最后一次用匿名下载并校验过的发行文件，放进只有该 HTML 的目录，关闭浏览器测试页的网络，等文件传输和原生核对结束后再播放。这里记录了测试时的背景条件，未隔离影响帧率的所有变量。平均速率按实际提交次数除以放映秒数计算。播放时声音保持原速，遇到负载峰值可能跨过一些时间点。
 
 可用 `npm run test:reel` 生成 `codex_tmp/live63/play.json`，检查 `result.log` 的长度、`result.duration`、`result.fps` 和 `result.lost`。测试脚本最后会列出提交速率和跳帧数。
+
+只验证发行 HTML 时，无需先编译模型。请先安装 Node.js 20+ 和 Chrome，在仓库根目录运行 `npm ci`，然后按下方命令测试。把首行改成实际下载路径。此模式会让浏览器测试页离线，结果保存在 `codex_tmp/live63/public-offline.json`。
+
+~~~powershell
+$file = "$HOME\Downloads\The-Tide-Road-WebGL.html"
+if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne '904dd922ee6a0e1a38ab02d0f9ca1ad1475a15bbf7fcfa4155cd976fce0ff501') { throw 'Unexpected HTML digest' }
+New-Item -ItemType Directory -Path codex_tmp/live63/isolated -Force | Out-Null
+Copy-Item -LiteralPath $file -Destination codex_tmp/live63/isolated/only.html
+node tide-road/live/tests/project.mjs public-offline --isolated
+~~~
 
 另取 51 个时刻，每帧按 4 × 4 区域分层抽取 384,000 个全分辨率位置，对照原渲染程序编码前的 BT.709 亮度。使用从 0 到 255 的亮度刻度。
 
@@ -39,7 +50,7 @@ d4d24fe4865f9b728f209802b8818078fb4ff0a3b3c9deface5eaac8de04c562
 
 在制作正片的同一台电脑上，使用原渲染程序重新生成每帧交给编码器的 P010 图像。打包后的 Windows 程序在原镜头下独立执行相同的 16 次采样。对两个程序的每帧结果逐一计算 SHA-256，16,848 对摘要全部匹配。另有 51 帧保留了两端的原始数据，逐字节比较也完全相同。
 
-开源构建使用独立环境重新封装 Windows 程序。可执行文件的字节与首发包不同。新程序在 51 个时刻的原始画面均与独立生成的参照完全一致。各时刻参照的 SHA-256 也与首发全片的对应记录相同。
+2026 年 12 月 13 日在独立环境中重新封装 Windows 程序。新可执行文件与首发程序的文件哈希不同。新程序的 51 个时刻逐字节核对通过，随后用制作机保存的全片参照核对了全部 16,848 帧，差异为零。全片审片用时 2038.509 秒，不含启动与搭景时间。
 
 这个结论只针对本机、原始机位和原采样下的渲染输出。HEVC 压缩、视频解码器、显示缩放及显示设备会改变最终看到的像素。
 
