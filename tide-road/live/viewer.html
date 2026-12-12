@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1012">
+<title>归潮公路 · 画中游 ｜ 实时放映</title>
+<style>
+:root{color-scheme:dark;--cream:#f6ecd5;--muted:#b2b2a8;--gold:#f3c27b;--night:#0b1012;font-family:"Microsoft YaHei UI","PingFang SC",sans-serif;background:#0b1012;color:var(--cream)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;overscroll-behavior:none}
+body{display:grid;place-items:center;min-height:100dvh;background:radial-gradient(ellipse at 40% 25%,#293537 0,transparent 65%),var(--night)}
+button,input{font:inherit}
+button{color:inherit;display:flex;align-items:center;justify-content:center;background:none;border:0;cursor:pointer;min-width:38px;min-height:38px;padding:0;gap:9px;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:2px solid #ffcb68;outline-offset:4px}
+button:hover,button[aria-pressed=true]{color:var(--gold)}
+svg{display:block;flex-shrink:0;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.65;width:22px;height:22px}
+symbol{overflow:visible}
+[hidden]{display:none!important}
+#room{width:min(92vw,calc((100dvh - 176px)*2.4),1824px);display:grid;grid-template-rows:68px auto 87px;position:relative}
+header,.rack,.tools,.controls,.brand,.spool,.volume,.tagline{display:flex;align-items:center}
+header,.controls{justify-content:space-between}
+.brand{gap:15px}
+.brand svg{width:40px;height:40px;color:var(--gold)}
+.brand .name{display:flex;align-items:baseline;gap:14px}
+.edition{font-size:.82em;color:var(--gold);letter-spacing:.16em;white-space:nowrap}
+h1,.serif,.chapter-name{font-family:STZhongsong,"Songti SC",SimSun,serif;font-weight:500}
+h1{margin:0;font-size:21px;letter-spacing:.17em}
+.en{font:11px Georgia,serif;color:#baaf99;letter-spacing:.30em}
+.tools{gap:24px;font-size:14px;letter-spacing:.05em}
+.tools button{padding-inline:5px}
+.tools svg{width:19px}
+#film{aspect-ratio:12/5;background:#000;position:relative;box-shadow:0 15px 52px #0007;overflow:hidden;contain:layout paint style}
+#screen{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
+#start{position:absolute;inset:0;width:100%;height:100%;display:flex;align-items:flex-end;justify-content:flex-start;padding:0 0 4.5% 7.1%;background:linear-gradient(0deg,#10111666,transparent 28%);color:#151d1f}
+#start .go{display:flex;align-items:center;gap:13px;padding:13px 24px 13px 20px;border-radius:3px;font-weight:600;letter-spacing:.1em;background:#fff0cf;box-shadow:0 4px 24px #4937144a;transition:transform .22s,background .22s}
+#start .go svg{height:17px;width:17px;fill:currentColor;stroke-width:1}
+#start:hover .go{transform:translateY(-2px);background:#fff7e6}
+#start:focus-visible{outline-offset:-6px}
+#note{position:absolute;top:4%;left:50%;transform:translateX(-50%);font-size:14px;color:#fff2d7;padding:10px 15px;background:#131a20d9;border-radius:4px;white-space:nowrap;pointer-events:none}
+#bar{position:relative;padding-top:9px}
+#timeline{height:25px;position:relative;display:flex;align-items:center;touch-action:none;cursor:pointer}
+#base,#track,#ticks,#tip{position:absolute;pointer-events:none}
+#base{width:100%;height:4px;background:#98a7a351;border-radius:3px}
+#track{left:0;height:4px;background:var(--gold);border-radius:3px;width:100%;transform-origin:left;transform:scaleX(0);will-change:transform}
+#ticks{inset:0}
+#ticks span{position:absolute;inset-block:calc(50% - 3px);width:2px;background:#0b1012}
+input[type=range]{height:25px;appearance:none;margin:0;padding:0;cursor:pointer}
+#seek{width:100%;opacity:0;z-index:1}
+#timeline:focus-within #base{box-shadow:0 0 0 1px var(--gold)}
+#handle{position:absolute;left:-5.5px;top:calc(50% - 5.5px);width:11px;height:11px;background:#ffdb99;border-radius:50%;pointer-events:none;will-change:transform;box-shadow:0 1px 6px #0b101276}
+#tip{bottom:29px;transform:translateX(-50%);padding:6px 6px 9px;border:1px solid #fff2;border-radius:4px;background:#0a1014ec;color:#fff0d2;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:center;box-shadow:0 6px 22px #0005}
+#tip img{width:192px;aspect-ratio:12/5;display:block;margin-bottom:8px}
+.controls{height:46px}
+.rack{gap:11px}
+#play{margin-left:-6px}
+#play svg{fill:currentColor;stroke-width:1;width:19px}
+#clock{font:14px Consolas,"SFMono-Regular",monospace;font-variant-numeric:tabular-nums;margin-left:5px}
+#subsecond{font-size:12px;color:var(--gold)}
+.fade{color:#9ca59e}
+.spool{gap:11px;border-left:1px solid #dddcce34;margin-left:10px;padding-left:22px;font-size:14px}
+#count{font:italic 16px Georgia,serif;color:var(--gold)}
+.second{gap:20px}
+.volume{gap:6px}
+#gain{width:79px;background:transparent}
+#gain::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(90deg,#f3ebcf var(--level,100%),#909b943f var(--level,100%))}
+#gain::-webkit-slider-thumb{appearance:none;width:11px;height:11px;background:var(--cream);border-radius:50%;margin-top:-4px}
+#grow{margin-right:-7px}
+dialog{padding:0 30px 24px;border:1px solid #e0dac223;border-radius:9px;width:min(1280px,95vw,147dvh);max-height:90dvh;background:#111a1cf7;color:var(--cream);box-shadow:0 22px 90px #0008;scrollbar-width:thin;scrollbar-color:#65756e transparent;overscroll-behavior:contain}
+dialog::backdrop{background:#040809a8;backdrop-filter:blur(13px)}
+.dialogHead,.picker,.lead{display:flex;align-items:center}
+.dialogHead{position:sticky;z-index:1;top:0;gap:22px;justify-content:space-between;padding:17px 0 15px;background:#111a1c}
+.picker{gap:22px}
+.picker button{font-size:14px;color:#b4bab4;min-height:33px;border-bottom:2px solid transparent}
+.picker button:hover{color:var(--cream)}
+.picker button[aria-pressed=true]{color:var(--gold);border-bottom-color:var(--gold)}
+.lead{gap:7px;margin-left:auto;font-size:13px;color:#e4e2d1;cursor:pointer}
+.lead input{accent-color:var(--gold);width:15px;height:15px}
+.hint{font-size:12px;color:#a3aca4;line-height:1.65;margin:21px 0 0;text-align:center}
+h2{font-size:22px;letter-spacing:.14em;font-weight:500;margin:0}
+#chapterGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(12px,2.3dvh,23px) 15px}
+#chapterGrid button{display:block;text-align:left;scroll-margin-block:92px 24px;position:relative}
+#chapterGrid img{aspect-ratio:12/5;width:100%;display:block;object-fit:cover;outline:1px solid #ffffff12}
+#chapterGrid button:hover img,#chapterGrid button[aria-current] img{outline:2px solid var(--gold)}
+#chapterGrid button[aria-current]{color:var(--gold)}
+.chapter-name{font-size:clamp(13px,1.18vw,17px)}
+.chapter-name em{font:italic 14px Georgia,serif;color:var(--gold);margin-right:7px}
+#chapterGrid.cross .chapter-name{font:13px "Microsoft YaHei UI","PingFang SC",sans-serif;line-height:1.4}
+#chapterGrid.cross .chapter-name em{margin:0 5px}
+#chapterGrid.cross small{display:none}
+#chapterGrid.cross .tagline{margin-top:8px}
+#chapterGrid.cross button{align-self:start}
+@media(min-width:901px){
+    dialog:has(#chapterGrid.cross){width:min(1240px,95vw,135dvh);padding-bottom:17px}
+    #chapterGrid.cross{row-gap:13px}
+    #chapterGrid.cross+.hint{margin-top:14px}
+}
+.tagline{justify-content:space-between;margin-top:11px}
+.tagline small{font:12px Consolas,monospace;color:#adafa6}
+#room:fullscreen{width:100vw;height:100dvh;max-width:none;background:#000;display:flex;flex-direction:column;justify-content:center;align-items:stretch}
+#room:fullscreen #film{width:min(100vw,240dvh);align-self:center}
+#room:fullscreen header,#room:fullscreen #bar{position:absolute;z-index:3;inset-inline:0;transition:opacity .22s}
+#room:fullscreen header{top:0;height:82px;padding:0 4vw;background:linear-gradient(#080c0ee3,transparent)}
+#room:fullscreen #bar{bottom:0;background:linear-gradient(transparent,#05080be3);padding:22px 4vw 15px}
+#room:fullscreen.idle header,#room:fullscreen.idle #bar{opacity:0;pointer-events:none}
+#room:fullscreen.idle,#room:fullscreen.idle #screen{cursor:none}
+@media(max-width:900px){
+    #room{width:96vw}
+    .en{display:none}
+    dialog{width:94vw}
+    #chapterGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .tools{gap:13px}
+    #start .go{font-size:14px;padding:10px 17px}
+}
+@media(max-width:660px){
+    #room{width:100vw;grid-template-rows:59px auto 76px}
+    header,#bar{padding-inline:4vw}
+    .brand{gap:8px}
+    .brand svg{width:31px;height:31px}
+    .tools{gap:7px;font-size:12px}
+    h1{font-size:17px;letter-spacing:.12em}
+    #start .go{gap:7px;padding:8px 11px;font-size:12px}
+    #start .go svg{width:12px;height:12px}
+    .rack{gap:2px}
+    .rack button{min-width:32px}
+    .rack svg{width:18px}
+    .spool{margin-left:10px;padding-left:10px;gap:4px;font-size:12px}
+    #clock{font-size:12px}
+    #gain,#count,#subsecond{display:none}
+    #chapterGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}
+    dialog{padding:0 13px 17px;width:96vw;max-width:98vw}
+    .dialogHead{padding:9px 0;gap:6px 9px;flex-wrap:wrap}
+    .picker{gap:11px}
+    #chapterGrid.cross .chapter-name{font-size:11px}
+    #chapterGrid.cross .chapter-name em{display:inline;margin:0 2px;font-size:11px}
+    #chapterHead,.hint,.chapter-name em{display:none}
+    .picker button,.lead{font-size:12px}
+    .lead{gap:1px}
+    #close{min-width:26px;min-height:36px}
+    #tip img{display:none}
+    #tip{font-size:12px;padding:7px 10px}
+    .tagline small{font-size:10px}
+    .tagline{margin-top:8px}
+    .chapter-name{font-size:14px}
+    #room:fullscreen header{height:52px}
+    #room:fullscreen #bar{padding:4px 4vw}
+}
+@media(max-width:420px){.spool{max-width:109px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.edition{font-size:.76em;letter-spacing:0}.brand svg{width:25px}}
+@media(max-width:384px){.spool,.edition{display:none}.lead{order:4;width:100%;margin-left:-4px}.dialogHead{gap:1px}}
+@media(min-width:901px) and (max-height:638px){dialog{width:min(1170px,94vw)}.chapter-name em{display:none}}
+@media(max-height:490px) and (orientation:landscape){
+    #room{width:min(94vw,calc((100dvh - 92px)*2.4));grid-template-rows:42px auto 50px}
+    .brand svg{height:27px}
+    .tools{font-size:12px}
+    h1{font-size:16px}
+    #bar{padding-top:0}
+    #timeline{height:16px}
+    .controls{height:32px}
+    #start .go{font-size:13px;padding:7px 12px}
+}
+/* LIVE STYLE */
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;visibility:hidden" aria-hidden="true"><defs>
+<symbol id="s-play" viewBox="0 0 24 24"><path d="M5 3.8q0-1.2 1.2-.5l14 8.1q1 .6 0 1.2l-14 8.1q-1.2.7-1.2-.5Z"/></symbol>
+<symbol id="s-pause" viewBox="0 0 24 24"><path d="M5 4h4v16H5zM15 4h4v16h-4z"/></symbol>
+<symbol id="s-chapters" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="6" rx="1"/><rect x="14" y="4" width="7" height="6" rx="1"/><rect x="3" y="14" width="7" height="6" rx="1"/><rect x="14" y="14" width="7" height="6" rx="1"/></symbol>
+<symbol id="s-note" viewBox="0 0 24 24"><ellipse cx="5.6" cy="18.4" rx="3.3" ry="2.6"/><ellipse cx="17.5" cy="15.8" rx="3.3" ry="2.6"/><path d="M8.9 18V5.4l11.9-2.8v13.2M9 9l11.6-2.7"/></symbol>
+<symbol id="s-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM15.5 8.5a5 5 0 0 1 0 7M18 5a9 9 0 0 1 0 14"/></symbol>
+<symbol id="s-muted" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16.5 9l5.5 6m0-6-5.5 6"/></symbol>
+<symbol id="s-grow" viewBox="0 0 24 24"><path d="M3 9V4h6M15 4h6v5m0 6v5h-6M9 20H3v-5"/></symbol>
+<symbol id="s-small" viewBox="0 0 24 24"><path d="M9 4v5H3M15 4v5h6m0 6h-6v5M9 20v-5H3"/></symbol>
+<symbol id="s-next" viewBox="0 0 24 24"><path d="M5 5l11 7-11 7zM19 5v14"/></symbol>
+<symbol id="s-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="s-camera" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10.3" ry="4.8" transform="rotate(-25,12,12)"/><path d="M4.8 12a7.2 7.2 0 0 1 14.1-2M5.1 14a7.2 7.2 0 0 0 14.1-2"/><circle cx="12" cy="12" r="1.2"/></symbol>
+<symbol id="s-back" viewBox="0 0 24 24"><path d="M7 4 2.5 8.5 7 13M3 8.5h11a6 6 0 0 1 0 12H9"/></symbol>
+<symbol id="s-snap" viewBox="0 0 24 24"><path d="M2 8q0-2 2-2h3l2-3h6l2 3h3q2 0 2 2v10q0 2-2 2H4q-2 0-2-2Z"/><circle cx="12" cy="13" r="4"/></symbol>
+</defs></svg>
+<main id="room" class="busy">
+<header>
+<div class="brand">
+<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 29a19 19 0 1 1 38 0M6 29h36M10 34c5 0 9-2 14-2s9 2 14 2M14 38c4 0 6-1 10-1s6 1 10 1M20 42h8M17 28l3-11h8l3 11M18 17h12M20 16v-5h8v5M19 11l5-4 5 4M10 15l7-2m14 0 7 2M18 24h12"/></svg>
+<div class="name"><h1>归潮公路<span class="edition"> · 画中游</span></h1><span class="en" lang="en">THE TIDE ROAD</span></div>
+</div>
+<div class="tools">
+<button id="meter" type="button" title="查看绘制状态与画质选项 (R)" aria-controls="tune" aria-expanded="false"><i></i><span>实时 4K</span></button>
+<button id="orbit" type="button" aria-pressed="false" title="暂停后环绕观察场景 (V)"><svg><use href="#s-camera"/></svg><span>视角</span></button>
+<button id="solo" type="button" aria-pressed="false" title="切换影片原声与纯配乐 (S)"><svg><use href="#s-note"/></svg><span id="audioLabel">纯配乐</span></button>
+<button id="chapters" aria-haspopup="dialog" title="选择画面与章节 (C)"><svg><use href="#s-chapters"/></svg>选幕</button>
+</div>
+</header>
+<div id="film">
+<canvas id="screen" width="3840" height="1600" aria-label="三维实时画面"></canvas>
+<button id="start" hidden title="播放影片"><span class="go"><svg><use href="#s-play"/></svg><span id="startText">播放影片</span></span></button>
+<div id="loading">
+  <figure>@@LINEART@@</figure>
+  <div class="loadtext"><span id="detail">正在展开画卷</span><span id="pct">0%</span></div>
+  <div class="loadrail"><div id="barload"></div></div>
+</div>
+<div id="inspect" hidden>
+  <span class="orbitguide">拖动旋转　滚轮推拉</span>
+  <button id="reset" title="恢复机位 (0)"><svg><use href="#s-back"/></svg>原机位</button>
+  <button id="hide" title="切换场景和主角 (H)">隐藏鹈鹕</button>
+  <button id="wording" title="切换字幕 (T)">隐藏字幕</button>
+  <button id="save" aria-label="保存当前 4K 画面" title="保存当前 4K 画面 (P)"><svg><use href="#s-snap"/></svg></button>
+  <button id="leave" aria-label="退出自由观察"><svg><use href="#s-close"/></svg></button>
+</div>
+<div id="note" role="status" hidden></div>
+</div>
+<aside id="tune" hidden>
+  <div class="line"><strong class="serif">实时绘制</strong><button id="finishTune" aria-label="关闭画质设置"><svg><use href="#s-close"/></svg></button></div>
+  <div class="line data"><b id="speed">暂停</b><span>3840 × 1600</span></div>
+  <div id="mode" role="group" aria-label="绘制方式">
+    <button id="auto" aria-pressed="true">自动</button><button id="simple" aria-pressed="false">流畅</button><button id="detail16" aria-pressed="false">16 次采样</button>
+  </div>
+  <p id="quality"></p>
+  <div class="tech"><span id="totals"></span><div id="driver"></div></div>
+</aside>
+<div id="bar">
+<div id="timeline">
+<div id="base"></div><div id="track"></div><div id="ticks"></div><div id="handle"></div>
+<div id="tip" hidden><img alt="" id="thumb"><span id="tipText"></span></div>
+<input id="seek" type="range" aria-label="播放进度" min="0" max="16847" step="1" value="0">
+</div>
+<div class="controls">
+<div class="rack">
+<button id="play" title="播放 (空格)" aria-label="播放"><svg><use href="#s-play"/></svg></button>
+<button id="next" title="下一章 (Shift + →)" aria-label="下一章"><svg><use href="#s-next"/></svg></button>
+<div id="clock"><span id="elapsed">00:00</span><span id="subsecond"></span><span class="fade"> / 04:41</span></div>
+<div class="spool"><span id="count">01</span><span id="now">撒哈拉岩画</span></div>
+</div>
+<div class="rack second"><div class="volume">
+<button id="speaker" aria-label="静音" title="静音 (M)"><svg><use href="#s-sound"/></svg></button>
+<input id="gain" type="range" min="0" max="1" step=".01" value="1" aria-label="音量">
+</div><button id="grow" aria-label="全屏" title="全屏 (F)"><svg><use href="#s-grow"/></svg></button></div>
+</div>
+</div>
+<dialog id="scenes" aria-labelledby="chapterHead">
+<div class="dialogHead">
+  <h2 class="serif" id="chapterHead">选幕</h2>
+  <div class="picker" role="group" aria-label="显示范围"><button id="plates" aria-pressed="true">二十幅画</button><button id="gates" aria-pressed="false">换景</button><button id="all" aria-pressed="false">全部章节</button></div>
+  <label class="lead"><input type="checkbox" id="lead" checked>从过框前播放</label>
+  <label class="lead" hidden><input type="checkbox" id="still">停在这一帧</label>
+  <button type="button" id="close" aria-label="关闭"><svg><use href="#s-close"/></svg></button>
+</div>
+<div id="chapterGrid"></div>
+<p class="hint">G 重看过框　·　逗号与句号逐帧查看　·　Shift ＋ 方向键切换章节　·　拖动画面转动视角　·　F 全屏</p>
+</dialog>
+</main>
+<script>
+/* SCRIPT */
+</script>
+<!-- DATA -->
+</body>
+</html>

@@ -1,0 +1,38 @@
+#version 430
+// Optical integration is in linear light. Resolve BT.709 luma and 4:2:0
+// chroma directly to P010 on the GPU, before handing frames to the encoder.
+layout(local_size_x=16, local_size_y=8) in;
+layout(binding=0, rgba16f) uniform image2D integrated;
+layout(binding=1, rgba16f) readonly uniform image2D sampleImage;
+layout(std430, binding=3) writeonly buffer Packed {uint pixels[];};
+uniform int lastPass;
+uniform int firstPass;
+uniform float weight;
+uniform ivec2 dims;
+vec3 negative(ivec2 p) {
+    vec3 c=max(vec3(0),imageLoad(sampleImage,p).rgb);
+    vec3 exposure=c*c*weight;
+    if(firstPass==0)exposure+=imageLoad(integrated,p).rgb;
+    if(lastPass==0)imageStore(integrated,p,vec4(exposure,1));
+    return sqrt(max(vec3(0.),exposure));
+}
+vec3 yuv(vec3 x) {
+    float y=dot(x,vec3(.2126,.7152,.0722));
+    return vec3(y,(x.b-y)/1.8556,(x.r-y)/1.5748);
+}
+uint luma(float v){return uint(clamp(round(64.+876.*v),64.,940.))<<6;}
+uint chroma(float v){return uint(clamp(round(512.+896.*v),64.,960.))<<6;}
+void main(){
+    ivec2 group=ivec2(gl_GlobalInvocationID.xy);
+    if(group.x>=dims.x/2 || group.y>=dims.y/2)return;
+    ivec2 p=ivec2(group.x*2,dims.y-1-group.y*2);
+    vec3 a=negative(p),b=negative(p+ivec2(1,0)),c=negative(p+ivec2(0,-1)),d=negative(p+ivec2(1,-1));
+    if(lastPass!=0){
+        a=yuv(a);b=yuv(b);c=yuv(c);d=yuv(d);
+        vec3 avg=(a+b+c+d)*.25;
+        int row=group.y*dims.x+group.x;
+        pixels[row]=luma(a.x)|(luma(b.x)<<16);
+        pixels[row+dims.x/2]=luma(c.x)|(luma(d.x)<<16);
+        pixels[dims.x*dims.y/2+group.y*(dims.x/2)+group.x]=chroma(avg.y)|(chroma(avg.z)<<16);
+    }
+}

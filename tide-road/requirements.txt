@@ -1,0 +1,9 @@
+numpy==2.3.5
+scipy==1.18.1
+moderngl==5.13.0
+glcontext==3.2.0
+mapbox-earcut==2.1.0
+pillow==13.0.0
+soundfile==0.14.0
+cffi==2.1.1
+pycparser==3.12

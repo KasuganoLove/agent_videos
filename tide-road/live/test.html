@@ -1,0 +1,18 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>画中游 · 渲染验证</title>
+<style>html,body{margin:0;background:#0c1317;color:#fff}canvas{display:block;width:100vw;height:auto}pre{position:absolute;bottom:0}</style></head><body>
+<canvas id="screen"></canvas><pre id="banner"></pre>
+<script>
+const banner=document.querySelector('#banner');
+function showLoading(p,key){banner.textContent=key+' '+Math.round(p*100)+'%';}
+function failed(e){console.error(String(e),e.stack);live.fail=String(e);banner.textContent=live.fail}
+async function loaded(){
+ const g=live.gpu;
+ g.drawFrame(1807);
+ if(g.gl.getError())throw Error('WebGL draw error');
+ live.ready=true;
+ banner.textContent=g.driver+' '+g.triangles;
+}
+/* SCRIPT */
+</script>
+<!-- DATA -->
+</body></html>

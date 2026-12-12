@@ -1,0 +1,16 @@
+# Generated film, interactive players and working data
+/codex_tmp/
+/tide-road/成片/
+/tide-road/实时版/
+/.venv/
+node_modules/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+*.spec
+.env
+.env.*
+.DS_Store
+Thumbs.db

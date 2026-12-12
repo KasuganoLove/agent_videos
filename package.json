@@ -1,0 +1,16 @@
+{
+  "name": "tide-road-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local browser tests for The Tide Road",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node tide-road/live/tests/operate.mjs controls",
+    "test:reel": "node tide-road/live/tests/project.mjs play",
+    "test:motion": "node tide-road/live/tests/lossless.mjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "24.33.0"
+  }
+}
